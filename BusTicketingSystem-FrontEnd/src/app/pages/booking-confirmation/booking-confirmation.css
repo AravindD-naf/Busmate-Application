@@ -1,0 +1,176 @@
+@use "../../shared/styles/variables" as *;
+
+.confirm-page {
+  min-height: calc(100vh - 64px);
+  background: var(--off);
+  padding: 40px 20px 60px;
+}
+
+.confirm-container {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.loading-box {
+  background: var(--white); border-radius: var(--radius-md);
+  padding: 40px; text-align: center;
+  border: 1px solid var(--border); box-shadow: var(--sh-sm);
+  color: var(--muted); font-size: 14px;
+}
+.error-box {
+  background: #fee2e2; color: #dc2626;
+  border-radius: var(--radius-sm); padding: 14px 18px; font-size: 14px;
+}
+
+.confirm-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-md);
+  overflow: hidden;
+}
+
+.success-header {
+  background: var(--navy);
+  padding: 36px 32px;
+  text-align: center;
+}
+.success-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+.success-title {
+  font-family: 'Fraunces', serif;
+  font-size: 28px; font-weight: 900;
+  color: white; margin: 0 0 8px; letter-spacing: -0.5px;
+}
+.success-sub { color: rgba(255,255,255,0.6); font-size: 14px; margin: 0; }
+
+.booking-details {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 24px; border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { color: var(--muted); font-weight: 500; }
+.detail-val { color: var(--navy); font-weight: 600; text-align: right; }
+.detail-val.highlight {
+  font-family: 'Fraunces', serif;
+  color: var(--navy); font-size: 15px; font-weight: 700;
+}
+.detail-val.pnr-val {
+  font-family: monospace;
+  letter-spacing: 3px;
+  font-size: 16px;
+  color: #0A1F44;
+  background: #f0f4ff;
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1px dashed #a0aec0;
+}
+.detail-val.price { color: #16a34a; font-weight: 700; font-size: 15px; }
+
+.status-badge {
+  background: #dcfce7; color: #16a34a;
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+}
+
+.action-row {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  padding: 24px;
+}
+.btn-primary {
+  background: var(--navy); color: white;
+  border: none; padding: 11px 22px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 14px; font-weight: 600; transition: all 0.18s;
+}
+.btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--off); color: var(--navy);
+  border: 1.5px solid var(--border); padding: 11px 22px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 14px; transition: all 0.18s;
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-outline {
+  background: transparent; color: var(--muted);
+  border: 1.5px solid var(--border); padding: 11px 22px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 14px; transition: all 0.18s;
+}
+.btn-outline:hover { background: var(--off); color: var(--navy); }
+
+@media print {
+  .action-row, app-navbar, app-footer { display: none !important; }
+  .confirm-page { background: white; padding: 0; }
+}
+
+@media (max-width: 640px) {
+  .confirm-page { padding: 24px 16px 40px; }
+  .success-header { padding: 28px 20px; }
+  .action-row { flex-direction: column; }
+  .btn-primary, .btn-secondary, .btn-outline { width: 100%; text-align: center; }
+}
+
+/* Promo code display in confirmation */
+.promo-code-badge {
+  display: inline-block;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 2px 10px;
+  border-radius: 4px;
+}
+
+.discount-val {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+/* Seat chips inline */
+.seat-chips-inline {
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.seat-chip-sm {
+  background: #e0f2fe; color: #0369a1;
+  border-radius: 4px; padding: 2px 8px;
+  font-size: 12px; font-weight: 600;
+}
+
+/* Promo percentage inline */
+.promo-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+
+/* Passenger section */
+.detail-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 14px 0 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+.passenger-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--navy);
+}
+.passenger-row span:first-child { color: var(--muted); }

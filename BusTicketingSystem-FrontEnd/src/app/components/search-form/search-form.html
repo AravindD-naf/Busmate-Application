@@ -1,0 +1,83 @@
+<form class="search-card" [formGroup]="searchForm" (ngSubmit)="onSearch()">
+  <div class="search-card-header">
+    <h3>Find Your Bus</h3>
+    <p>Search from 500+ routes across India</p>
+  </div>
+
+  <div class="from-to-row">
+    <div class="form-row">
+
+      <!-- FROM -->
+      <div class="form-group autocomplete-wrap">
+        <label>FROM</label>
+        <input
+          type="text"
+          placeholder="Chennai"
+          formControlName="from"
+          autocomplete="off"
+          [class.input-error]="searchForm.get('from')?.invalid && searchForm.get('from')?.touched"
+          (input)="onFromInput($event)"
+          (blur)="hideFromDropdown()"
+          (focus)="onFromInput($event)"
+        />
+        <span class="field-error" *ngIf="searchForm.get('from')?.invalid && searchForm.get('from')?.touched">
+          Please enter origin city
+        </span>
+        <ul class="suggestions-dropdown" *ngIf="showFromDropdown()">
+          <li *ngFor="let city of fromSuggestions()" (mousedown)="selectFrom(city)">{{ city }}</li>
+        </ul>
+      </div>
+
+      <!-- TO -->
+      <div class="form-group autocomplete-wrap">
+        <label>TO</label>
+        <input
+          type="text"
+          placeholder="Bangalore"
+          formControlName="to"
+          autocomplete="off"
+          [class.input-error]="searchForm.get('to')?.invalid && searchForm.get('to')?.touched"
+          (input)="onToInput($event)"
+          (blur)="hideToDropdown()"
+          (focus)="onToInput($event)"
+        />
+        <span class="field-error" *ngIf="searchForm.get('to')?.invalid && searchForm.get('to')?.touched">
+          Please enter destination city
+        </span>
+        <ul class="suggestions-dropdown" *ngIf="showToDropdown()">
+          <li *ngFor="let city of toSuggestions()" (mousedown)="selectTo(city)">{{ city }}</li>
+        </ul>
+      </div>
+
+    </div>
+    <button type="button" class="swap-btn" (click)="swapCities()">⇄</button>
+  </div>
+
+  <!-- DATE TOGGLE + DATE PICKER -->
+  <div class="date-section">
+    <label class="date-label">Date</label>
+    <div class="date-row">
+      <div class="day-toggle">
+        <button type="button" class="toggle-btn" [class.active]="selectedDay() === 'today'" (click)="setDay('today')">Today</button>
+        <button type="button" class="toggle-btn" [class.active]="selectedDay() === 'tomorrow'" (click)="setDay('tomorrow')">Tomorrow</button>
+      </div>
+      <div class="form-group date-group">
+        <input
+          type="date"
+          id="travel-date"
+          formControlName="date"
+          [min]="today"
+          [class.input-error]="searchForm.get('date')?.invalid && searchForm.get('date')?.touched"
+          (change)="onDateChange()"
+        />
+        <span class="field-error" *ngIf="searchForm.get('date')?.invalid && searchForm.get('date')?.touched">
+          Please select a travel date
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-btn-wrap">
+    <button class="search-btn" type="submit">🔍 Search Buses</button>
+  </div>
+</form>

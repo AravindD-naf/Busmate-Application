@@ -1,0 +1,146 @@
+<app-navbar></app-navbar>
+
+<!-- ── SEARCH SUMMARY BAR ── -->
+<div class="summary-bar">
+  <div class="route-display">
+    <span class="route-city">{{ from() }}</span>
+    <div class="route-arrow"></div>
+    <span class="route-city">{{ to() }}</span>
+    <div class="route-meta" *ngIf="date()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>{{ date() }}</span>
+    </div>
+  </div>
+  <div class="summary-right">
+    <div class="results-count"><strong>{{ totalCount() }} buses</strong> available</div>
+    <button class="edit-btn" (click)="editSearch()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit Search
+    </button>
+  </div>
+</div>
+
+<!-- ── PAGE BODY ── -->
+<div class="page-body">
+
+  <!-- ── FILTER SIDEBAR ── -->
+  <app-filter-sidebar (filterChanged)="onFilterChanged()"></app-filter-sidebar>
+
+  <!-- ── RESULTS COLUMN ── -->
+  <div class="results-col">
+    <div class="results-header">
+      <div>
+        <h2>Available Buses</h2>
+        <p *ngIf="!loading()">Showing {{ schedules().length }} results · {{ from() }} → {{ to() }}<span *ngIf="date()"> · {{ date() }}</span></p>
+      </div>
+      <div class="sort-dropdown-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+        <label class="sort-dropdown-label" for="sort-select">Sort by</label>
+        <select id="sort-select" class="sort-dropdown" (change)="sortBy($any($event.target).value)">
+          <option value="departure"  [selected]="busSearchService.sortBy() === 'departure'">Early Departure</option>
+          <option value="arrival"    [selected]="busSearchService.sortBy() === 'arrival'">Early Arrival</option>
+          <option value="price_asc"  [selected]="busSearchService.sortBy() === 'price_asc'">Lowest Fare</option>
+          <option value="price_desc" [selected]="busSearchService.sortBy() === 'price_desc'">Highest Fare</option>
+          <option value="duration"   [selected]="busSearchService.sortBy() === 'duration'">Shortest Duration</option>
+          <option value="rating"     [selected]="busSearchService.sortBy() === 'rating'">Top Rated</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading()" class="loading-box">
+      <div class="spinner"></div>
+      <p>Searching for buses...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error() && !loading()" class="error-box">
+      {{ error() }}
+      <button class="retry-link" (click)="loadSchedules()">Retry</button>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="!loading() && !error() && schedules().length === 0" class="no-results">
+      <div style="font-size:3rem;margin-bottom:12px">🚌</div>
+      <h3>No buses found</h3>
+      <p>No buses available for {{ from() }} → {{ to() }}<span *ngIf="date()"> on {{ date() }}</span>.</p>
+      <button class="select-btn" style="margin-top:16px" (click)="editSearch()">Try a Different Search</button>
+    </div>
+
+    <!-- Bus Cards -->
+    <ng-container *ngIf="!loading() && !error() && schedules().length > 0">
+      <div class="bus-card" *ngFor="let s of schedules(); let i = index">
+
+        <!-- Featured strip for first result -->
+        <div class="featured-strip" *ngIf="i === 0">
+          <div class="featured-dot"></div>
+          <span>Top Rated · Most Booked Today</span>
+        </div>
+
+        <div class="bus-card-top">
+          <!-- Operator -->
+          <div class="bus-operator">
+            <div class="op-logo">{{ getOpInitials(s.bus?.operatorName || s.operatorName) }}</div>
+            <div class="op-name">{{ s.bus?.operatorName || s.operatorName || 'Bus Operator' }}</div>
+            <div class="op-type">{{ s.bus?.busType || s.busType || 'AC Sleeper' }}</div>
+          </div>
+
+          <!-- Route / Timing -->
+          <div class="bus-route">
+            <div class="time-block">
+              <div class="time">{{ formatTime(s.departureTime) }}</div>
+              <div class="time-label">{{ from() }}</div>
+            </div>
+            <div class="route-line">
+              <div class="route-line-bar"></div>
+              <div class="duration-tag">{{ formatDuration(s.departureTime, s.arrivalTime, s.durationMinutes) }}</div>
+            </div>
+            <div class="time-block">
+              <div class="time">{{ formatTime(s.arrivalTime) }}</div>
+              <div class="time-label">{{ to() }}</div>
+            </div>
+          </div>
+
+          <!-- Seats + Rating -->
+          <div class="bus-meta">
+            <div class="seats-badge">
+              <span class="seats-dot" [class.few]="s.availableSeats <= 5 && s.availableSeats > 2" [class.low]="s.availableSeats <= 2"></span>
+              {{ s.availableSeats }} seats left
+            </div>
+            <div class="rating-pill">★ {{ (s.rating && s.rating > 0) ? s.rating.toFixed(1) : 'New' }}</div>
+          </div>
+
+          <!-- Price + CTA -->
+          <div class="bus-price-action">
+            <div>
+              <div class="price-from">starts from</div>
+              <div class="price-val">₹{{ s.baseFare | number:'1.0-0':'en-IN' }}</div>
+            </div>
+            <button class="select-btn" (click)="onSelectBus(s.scheduleId)" [disabled]="s.availableSeats === 0">
+              {{ s.availableSeats === 0 ? 'Sold Out' : 'Select Seats →' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Amenities bar -->
+        <div class="bus-card-bottom">
+          <div class="amenity"><span class="amenity-dot"></span>WiFi</div>
+          <div class="amenity"><span class="amenity-dot"></span>Charging Point</div>
+          <div class="amenity"><span class="amenity-dot"></span>Live Tracking</div>
+          <div class="amenity"><span class="amenity-dot"></span>Blanket</div>
+          <div class="card-tag" *ngIf="s.availableSeats <= 5">Only {{ s.availableSeats }} left!</div>
+          <div class="card-tag" *ngIf="s.availableSeats > 5">✦ Free Cancellation</div>
+        </div>
+
+      </div>
+      <div class="pagination-bar" *ngIf="totalPages() > 1">
+        <button class="page-btn" (click)="goToPage(pageNumber() - 1)" [disabled]="pageNumber() === 1">← Prev</button>
+        <span class="page-info">Page {{ pageNumber() }} of {{ totalPages() }}</span>
+        <button class="page-btn" (click)="goToPage(pageNumber() + 1)" [disabled]="pageNumber() === totalPages()">Next →</button>
+      </div>
+    </ng-container>
+  </div>
+
+</div>
+
+<app-footer></app-footer>
